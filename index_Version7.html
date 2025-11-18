@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Générateur de Code Projet</title>
+<style>
+  :root{
+    --bg:#F5F5F5;
+    --gold:#FFD700;
+    --gold-dark:#e6c200;
+    --black:#000000;
+    --muted:#9b9b9b;
+    --glass: rgba(255,255,255,0.6);
+    --panel-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    --accent-glow: 0 6px 24px rgba(255,215,0,0.12);
+    --radius:14px;
+    --mono: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  html,body{height:100%}
+  body {
+    margin:0;
+    font-family:var(--mono);
+    background:
+      linear-gradient(120deg, rgba(0,0,0,0.02) 0%, rgba(0,0,0,0.01) 35%, rgba(0,0,0,0.02) 100%),
+      radial-gradient(600px 300px at 10% 10%, rgba(255,215,0,0.03), transparent 10%),
+      linear-gradient(180deg, #fbfbfb, #f0f0f2);
+    color:var(--black);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+
+  header{
+    background: linear-gradient(90deg,var(--gold),var(--gold-dark));
+    padding:18px;
+    text-align:center;
+    box-shadow: var(--accent-glow);
+  }
+  header h1{
+    margin:0;
+    font-size:20px;
+    letter-spacing:0.6px;
+    color:var(--black);
+    font-weight:700;
+    text-transform:uppercase;
+  }
+
+  main.container{
+    max-width:740px;
+    margin:32px auto;
+    padding:28px;
+    border-radius:var(--radius);
+    background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.82));
+    box-shadow: var(--panel-shadow);
+    border: 1px solid rgba(0,0,0,0.04);
+    backdrop-filter: blur(6px);
+    position:relative;
+    overflow:hidden;
+  }
+
+  main.container::before{
+    content:"";
+    position:absolute;
+    right:-120px;
+    top:-40px;
+    width:320px;
+    height:320px;
+    background: linear-gradient(135deg, rgba(255,215,0,0.06), transparent 40%);
+    transform:rotate(18deg);
+    pointer-events:none;
+  }
+
+  .row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;}
+  label.section{display:block;margin-bottom:8px;font-weight:700;color:var(--black);}
+  .controls{display:flex;gap:12px;flex-wrap:wrap;}
+
+  .toggle {
+    --w:64px;
+    --h:34px;
+    position:relative;
+    display:inline-block;
+    width:var(--w);
+    height:var(--h);
+    background: linear-gradient(180deg, rgba(0,0,0,0.06), rgba(0,0,0,0.03));
+    border-radius:999px;
+    padding:4px;
+    box-sizing:border-box;
+    border: 1px solid rgba(0,0,0,0.06);
+    cursor:pointer;
+    transition:all .22s ease;
+  }
+  .toggle input{display:none}
+  .toggle .knob{
+    position:absolute;
+    top:4px;
+    left:4px;
+    width:calc(var(--h) - 8px);
+    height:calc(var(--h) - 8px);
+    border-radius:50%;
+    background:linear-gradient(180deg,#fff,#f6f6f6);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12), inset 0 -2px 6px rgba(0,0,0,0.04);
+    transition:all .22s cubic-bezier(.2,.9,.3,1);
+  }
+  .toggle.on{
+    background: linear-gradient(90deg, rgba(255,215,0,0.12), rgba(255,215,0,0.06));
+    box-shadow: var(--accent-glow);
+    border-color: rgba(0,0,0,0.08);
+  }
+  .toggle.on .knob{
+    transform: translateX(calc(var(--w) - var(--h)));
+    background: linear-gradient(180deg,#fff,#fff);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.14);
+  }
+  .toggle-label{display:inline-block;margin-left:10px;font-weight:600;color:#111; cursor:pointer; user-select:none;}
+
+  .category-block{
+    margin-top:14px;
+    padding:14px;
+    border-radius:10px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.5));
+    border:1px solid rgba(0,0,0,0.04);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+  }
+  fieldset{border:none;padding:0;margin:0}
+
+  select, button {
+    font-size:15px;
+    border-radius:10px;
+    padding:10px 12px;
+    border:1px solid rgba(0,0,0,0.08);
+    background: linear-gradient(180deg,#fff,#fbfbfb);
+  }
+
+  select:focus, button:focus { outline: 2px solid rgba(255,215,0,0.22); outline-offset:2px; }
+
+  .muted { font-size:13px;color:var(--muted); }
+
+  .actions{display:flex;gap:12px;margin-top:14px;}
+  button.primary{
+    background: linear-gradient(90deg,var(--gold),var(--gold-dark));
+    color:var(--black);
+    font-weight:800;
+    padding:12px 18px;
+    border-radius:10px;
+    border:none;
+    box-shadow: 0 8px 28px rgba(255,215,0,0.12);
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease;
+    min-width:160px;
+  }
+  button.primary:hover{ transform:translateY(-3px); box-shadow: 0 14px 36px rgba(255,215,0,0.16); }
+  button.secondary{
+    background: transparent;
+    border:1px solid rgba(0,0,0,0.06);
+    color:var(--black);
+    font-weight:700;
+    padding:10px 14px;
+    border-radius:10px;
+    cursor:pointer;
+  }
+
+  #result{
+    margin-top:18px;
+    font-size:18px;
+    font-weight:800;
+    text-align:center;
+    padding:12px;
+    border-radius:10px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.02), rgba(0,0,0,0.01));
+    border:1px solid rgba(0,0,0,0.04);
+    min-height:48px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    word-break:break-all;
+  }
+
+  .copy-wrap{display:flex;gap:10px;justify-content:center;margin-top:10px;}
+  .copy-btn{background:#000;color:var(--gold);padding:10px 16px;border-radius:10px;border:none;font-weight:800;cursor:pointer;box-shadow: 0 6px 18px rgba(0,0,0,0.14);}
+  .copy-btn:hover{transform:translateY(-2px)}
+
+  .abbr { color:#b33; font-weight:700; text-decoration:underline dotted; cursor:help; }
+
+  .legend{margin-top:12px;text-align:center;color:var(--muted);font-size:13px}
+
+  @media (max-width:720px){
+    main.container{margin:18px;padding:18px}
+    .row{flex-direction:column;align-items:stretch}
+    .actions{flex-direction:column}
+    button.primary{min-width:unset;width:100%}
+  }
+</style>
+</head>
+<body>
+<header><h1>Générateur de Code Projet</h1></header>
+<main class="container" role="main" aria-labelledby="main-title">
+  <div class="row" style="justify-content:space-between;align-items:center;">
+    <div>
+      <label class="section" id="main-title">Créer un code rapidement</label>
+      <div class="muted">Sélectionnez les catégories et statuts — le code final est limité à 30 caractères.</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(0,0,0,0.04);font-weight:700;color:#111;">v1.0</div>
+    </div>
+  </div>
+
+  <label class="section">Catégories :</label>
+  <div class="row" style="align-items:center; gap:18px;">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <label class="toggle on" id="labelCatOuverture" title="OUVERTURE">
+        <input id="catOuverture" type="checkbox" value="OUVERTURE" checked aria-label="OUVERTURE" />
+        <span class="knob"></span>
+      </label>
+      <span class="toggle-label" data-target="catOuverture">OUVERTURE</span>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:8px; margin-left:12px;">
+      <label class="toggle" id="labelCatApprobation" title="APPROBATION">
+        <input id="catApprobation" type="checkbox" value="APPROBATION" aria-label="APPROBATION" />
+        <span class="knob"></span>
+      </label>
+      <span class="toggle-label" data-target="catApprobation">APPROBATION</span>
+    </div>
+  </div>
+
+  <fieldset id="ouvertureBlock" class="category-block" aria-labelledby="ouvertureLegend">
+    <legend id="ouvertureLegend"><strong>OUVERTURE</strong></legend>
+    <label for="statutOuverture">Statut :</label>
+    <select id="statutOuverture" aria-controls="raisonOuverture">
+      <option value="En temps">En temps</option>
+      <option value="En retard">En retard</option>
+    </select>
+
+    <label for="raisonOuverture">Raison :</label>
+    <select id="raisonOuverture">
+      <option value="PERMIS">Permis</option>
+      <option value="INF-PROJ">Info manquante - Projet</option>
+      <option value="INF-CONT">Info manquante - Contact</option>
+      <option value="PDR">Promoteur pas de réponse</option>
+      <option value="GT">GT</option>
+    </select>
+  </fieldset>
+
+  <fieldset id="approbationBlock" class="category-block" aria-labelledby="approbationLegend" style="display:none;">
+    <legend id="approbationLegend"><strong>APPROBATION</strong></legend>
+    <label for="statutApprobation">Statut :</label>
+    <select id="statutApprobation" aria-controls="raisonApprobation">
+      <option value="En temps">En temps</option>
+      <option value="En retard">En retard</option>
+    </select>
+
+    <label for="raisonApprobation">Raison :</label>
+    <select id="raisonApprobation">
+      <option value="OUV">Ouverture</option>
+      <option value="PROJ-CONT">Projet - Contact</option>
+      <option value="PROJ-INCL">Projet - Info inclusion</option>
+      <option value="SIGN.DÉLAIS">Promoteur signature Délais</option>
+      <option value="DEF-DNR">DEF - Délais non respecté</option>
+      <option value="DEF-MR">DEF - Minimum requis</option>
+      <option value="GT">GT</option>
+      <option value="RENT-PF">Rentabilité - Participation financière</option>
+      <option value="ADM">Administratif interne</option>
+    </select>
+  </fieldset>
+
+  <div class="actions">
+    <button id="genBtn" class="primary" type="button">Générer le code</button>
+    <button id="resetBtn" class="secondary" type="button">Réinitialiser</button>
+  </div>
+
+  <div id="result" aria-live="polite"></div>
+
+  <div class="copy-wrap">
+    <button id="copyBtn" class="copy-btn" type="button" style="display:none;">Copier le code</button>
+  </div>
+
+  <div class="legend">Seules les parties réellement tronquées (pour respecter la limite de 30 caractères) sont signalées.</div>
+</main>
+
+<div id="toast" style="position:fixed;right:16px;bottom:16px;background:#222;color:#fff;padding:10px 14px;border-radius:8px;opacity:0;transform:translateY(8px);transition:all .2s;" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  const MAX_LEN = 30;
+
+  const KNOWN_ABBREVS = {
+    "PERMIS":"PERMIS",
+    "INF-PROJ":"INF-PROJ",
+    "INF-CONT":"INF-CONT",
+    "PDR":"PDR",
+    "GT":"GT",
+    "OUV":"OUV",
+    "PROJ-CONT":"PROJ-CONT",
+    "PROJ-INCL":"PROJ-INCL",
+    "SIGN.DÉLAIS":"SIGN.DÉLAIS",
+    "DEF-DNR":"DEF-DNR",
+    "DEF-MR":"DEF-MR",
+    "RENT-PF":"RENT-PF",
+    "ADM":"ADM"
+  };
+
+  const catOuverture = document.getElementById('catOuverture');
+  const catApprobation = document.getElementById('catApprobation');
+  const labelCatOuverture = document.getElementById('labelCatOuverture');
+  const labelCatApprobation = document.getElementById('labelCatApprobation');
+  const ouvertureBlock = document.getElementById('ouvertureBlock');
+  const approbationBlock = document.getElementById('approbationBlock');
+  const genBtn = document.getElementById('genBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const resultEl = document.getElementById('result');
+  const copyBtn = document.getElementById('copyBtn');
+  const toast = document.getElementById('toast');
+
+  const statutOuverture = document.getElementById('statutOuverture');
+  const raisonOuverture = document.getElementById('raisonOuverture');
+  const statutApprobation = document.getElementById('statutApprobation');
+  const raisonApprobation = document.getElementById('raisonApprobation');
+
+  function showToast(msg, time = 2000) {
+    toast.textContent = msg;
+    toast.style.opacity = '1';
+    toast.style.transform = 'translateY(0)';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(()=>{ toast.style.opacity='0'; toast.style.transform='translateY(8px)'; }, time);
+  }
+
+  function updateToggleVisual(labelEl, inputEl) {
+    if (inputEl.checked) labelEl.classList.add('on'); else labelEl.classList.remove('on');
+  }
+
+  catOuverture.addEventListener('change', () => {
+    updateToggleVisual(labelCatOuverture, catOuverture);
+    ouvertureBlock.style.display = catOuverture.checked ? 'block' : 'none';
+  });
+  catApprobation.addEventListener('change', () => {
+    updateToggleVisual(labelCatApprobation, catApprobation);
+    approbationBlock.style.display = catApprobation.checked ? 'block' : 'none';
+  });
+
+  updateToggleVisual(labelCatOuverture, catOuverture);
+  updateToggleVisual(labelCatApprobation, catApprobation);
+  ouvertureBlock.style.display = catOuverture.checked ? 'block' : 'none';
+  approbationBlock.style.display = catApprobation.checked ? 'block' : 'none';
+
+  document.querySelectorAll('.toggle-label[data-target]').forEach(lbl=>{
+    lbl.addEventListener('click', (e)=>{
+      const targetId = lbl.getAttribute('data-target');
+      const input = document.getElementById(targetId);
+      if(input){
+        input.checked = !input.checked;
+        input.dispatchEvent(new Event('change', {bubbles:true}));
+      }
+    });
+    lbl.setAttribute('tabindex','0');
+    lbl.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); lbl.click(); }
+    });
+  });
+
+  function escapeHtml(str){return String(str).replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[s]);}
+  function removeVowelsKeepStructure(s){ if(!s) return s; const first = s[0]; const rest = s.slice(1).replace(/[aeiouyàáâäãåèéêëìíîïòóôöõùúûüÿAEIOUYÀÁÂÄÃÅÈÉÊËÌÍÎÏÒÓÔÖÕÙÚÛÜŸ]/g,''); return first + rest; }
+  function smartAbbrevReason(reason){ if(!reason) return reason; if(KNOWN_ABBREVS[reason]) return {abbr:KNOWN_ABBREVS[reason], method:'mapping'}; const noVowels = removeVowelsKeepStructure(reason); if(noVowels.length < reason.length) return {abbr:noVowels, method:'novowel'}; return {abbr:reason, method:'none'}; }
+
+  function applySmartAbbreviation(parts, maxLen){
+    const finalParts = parts.slice();
+    const changed = [];
+    for(let i=0;i<finalParts.length;i++){
+      const p = finalParts[i];
+      const idx = p.indexOf('R:');
+      if(idx !== -1){
+        const prefix = p.slice(0, idx+2);
+        const reason = p.slice(idx+2);
+        const res = smartAbbrevReason(reason);
+        if(res.method !== 'none' && res.abbr !== reason){
+          finalParts[i] = prefix + res.abbr;
+        }
+      }
+    }
+
+    let joined = finalParts.join('|');
+    if(joined.length <= maxLen) return {finalParts, changed: []};
+
+    for(let i=0;i<finalParts.length;i++){
+      if(joined.length <= maxLen) break;
+      const p = finalParts[i];
+      const idx = p.indexOf('R:');
+      if(idx !== -1){
+        const prefix = p.slice(0, idx+2);
+        const reason = p.slice(idx+2);
+        const aggressively = removeVowelsKeepStructure(reason);
+        if(aggressively.length < reason.length){
+          const newPart = prefix + aggressively;
+          if(newPart !== p){
+            changed.push({index:i, original:p, abbr:newPart, method:'novowel-aggr'});
+            finalParts[i] = newPart;
+            joined = finalParts.join('|');
+          }
+        }
+      }
+    }
+
+    joined = finalParts.join('|');
+    if(joined.length > maxLen){
+      const res = [];
+      let currentLen = 0;
+      for(let i=0;i<finalParts.length;i++){
+        const part = finalParts[i];
+        const sep = currentLen === 0 ? '' : '|';
+        const nextLenIfFull = currentLen + sep.length + part.length;
+        if(nextLenIfFull <= maxLen){
+          res.push(part);
+          currentLen = nextLenIfFull;
+        } else {
+          const remaining = maxLen - currentLen - (sep.length);
+          if(remaining > 0){
+            const truncated = part.slice(0, remaining);
+            changed.push({index:i, original:part, abbr:truncated, method:'truncate'});
+            res.push(truncated);
+            currentLen = maxLen;
+          }
+          break;
+        }
+      }
+      return {finalParts: res, changed};
+    }
+
+    return {finalParts, changed};
+  }
+
+  function buildDisplayHtml(originalParts, finalParts, changes){
+    const changeMap = {};
+    changes.forEach(c=>{ changeMap[c.index] = c; });
+    const htmlParts = finalParts.map((p, idx)=>{
+      if(changeMap[idx]){
+        const orig = changeMap[idx].original;
+        return '<span class="abbr" title="Original: '+ escapeHtml(orig) + '">' + escapeHtml(p) + '</span>';
+      } else {
+        return escapeHtml(p);
+      }
+    });
+    return htmlParts.join('<span style="color:rgba(0,0,0,0.35)">|</span>');
+  }
+
+  function buildParts(){
+    const parts = [];
+    if(catOuverture.checked){
+      let part = 'O';
+      if(statutOuverture.value === 'En temps') part += '-OK';
+      else { part += '-R:'; const r = raisonOuverture.value || raisonOuverture.options[0].value; part += r; }
+      parts.push(part);
+    }
+    if(catApprobation.checked){
+      let part = 'A';
+      if(statutApprobation.value === 'En temps') part += '-OK';
+      else { part += '-R:'; const r = raisonApprobation.value || raisonApprobation.options[0].value; part += r; }
+      parts.push(part);
+    }
+    return parts;
+  }
+
+  function genererCode(){
+    const parts = buildParts();
+    if(parts.length === 0){ resultEl.textContent = 'Aucune catégorie sélectionnée.'; copyBtn.style.display = 'none'; delete resultEl.dataset.code; return; }
+    const {finalParts, changed} = applySmartAbbreviation(parts, MAX_LEN);
+    const finalCode = finalParts.join('|');
+    const displayHtml = buildDisplayHtml(parts, finalParts, changed);
+    resultEl.innerHTML = 'Code généré : ' + displayHtml;
+    resultEl.dataset.code = finalCode;
+    copyBtn.style.display = 'inline-block';
+  }
+
+  function copierCode(){
+    const code = resultEl.dataset.code || resultEl.textContent.replace('Code généré : ','').trim();
+    if(!code){ showToast('Aucun code à copier.'); return; }
+    navigator.clipboard?.writeText(code).then(()=>{ showToast('Code copié dans le presse-papier !'); }).catch(()=>{
+      const tmp=document.createElement('textarea'); tmp.value=code; tmp.setAttribute('readonly',''); tmp.style.position='absolute'; tmp.style.left='-9999px';
+      document.body.appendChild(tmp); tmp.select();
+      try{ document.execCommand('copy'); showToast('Code copié dans le presse-papier !'); } catch(e){ showToast('Impossible de copier automatiquement.'); }
+      document.body.removeChild(tmp);
+    });
+  }
+
+  function reinitialiser(){
+    catOuverture.checked = true;
+    catApprobation.checked = false;
+    updateToggleVisual(labelCatOuverture, catOuverture);
+    updateToggleVisual(labelCatApprobation, catApprobation);
+    ouvertureBlock.style.display = 'block';
+    approbationBlock.style.display = 'none';
+    statutOuverture.selectedIndex = 0;
+    statutApprobation.selectedIndex = 0;
+    raisonOuverture.selectedIndex = 0;
+    raisonApprobation.selectedIndex = 0;
+    resultEl.textContent = '';
+    delete resultEl.dataset.code;
+    copyBtn.style.display = 'none';
+  }
+
+  genBtn.addEventListener('click', genererCode);
+  copyBtn.addEventListener('click', copierCode);
+  resetBtn.addEventListener('click', reinitialiser);
+
+  labelCatOuverture.addEventListener('click', (e)=>{
+    if(e.target.tagName.toLowerCase() !== 'input'){ catOuverture.checked = !catOuverture.checked; catOuverture.dispatchEvent(new Event('change')); }
+  });
+  labelCatApprobation.addEventListener('click', (e)=>{
+    if(e.target.tagName.toLowerCase() !== 'input'){ catApprobation.checked = !catApprobation.checked; catApprobation.dispatchEvent(new Event('change')); }
+  });
+
+})();
+</script>
+</body>
+</html>
